@@ -15,24 +15,26 @@ jobs:
 
       - name: Unzip project
         run: |
-          ZIP_FILE=$(ls *.zip | head -n 1)
+          rm -rf extracted_project
+          mkdir -p extracted_project
+          ZIP_FILE=$(ls -t *.zip 2>/dev/null | head -n 1)
           if [ -z "$ZIP_FILE" ]; then
-            echo "No .zip file found in repository root!"
+            echo "هیچ فایل .zip در ریشه ریپازیتوری پیدا نشد!"
             exit 1
           fi
-          echo "Unzipping $ZIP_FILE..."
-          unzip -o "$ZIP_FILE" -d extracted_project
+          echo "در حال استخراج: $ZIP_FILE"
+          unzip -q -o "$ZIP_FILE" -d extracted_project
 
       - name: Find Gradle root directory
         id: find_dir
         run: |
           GRADLE_FILE=$(find extracted_project -maxdepth 3 \( -name "settings.gradle" -o -name "settings.gradle.kts" \) | head -n 1)
           if [ -z "$GRADLE_FILE" ]; then
-            echo "Could not find settings.gradle or settings.gradle.kts!"
+            echo "فایل settings.gradle یا settings.gradle.kts داخل زیپ پیدا نشد!"
             exit 1
           fi
           PROJECT_DIR=$(dirname "$GRADLE_FILE")
-          echo "Found project directory: $PROJECT_DIR"
+          echo "مسیر پروژه: $PROJECT_DIR"
           echo "dir=$PROJECT_DIR" >> $GITHUB_OUTPUT
 
       - name: Set up JDK 17
